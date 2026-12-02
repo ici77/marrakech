@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { days, reservations } from '../../data/trip';
+
+const reservationById = new Map(reservations.map(reservation => [reservation.id, reservation]));
+const stageFor = (dayId: string) => {
+  const number = Number(dayId.slice(0, 2));
+  if (number <= 22) return { id:'marrakech', label:'Marrakech' };
+  if (number <= 27) return { id:'sahara', label:'Circuito y Sáhara' };
+  if (number === 28) return { id:'fez', label:'Fez' };
+  return { id:'norte', label:'Norte y regreso' };
+};
+const formatter = new Intl.DateTimeFormat('es-ES', { weekday:'short', day:'numeric', month:'short', timeZone:'Africa/Casablanca' });
+const confirmed = new Set(['confirmed', 'paid']);
+---
+<BaseLayout title="Calendario del viaje" description="Calendario completo de Marruecos, del 19 al 30 de diciembre de 2026.">
+  <header class="calendar-intro">
+    <p class="eyebrow">Calendario del viaje</p>
+    <h1>Marruecos de un vistazo</h1>
+    <p class="subtitle">Del 19 al 30 de diciembre de 2026</p>
+    <p class="facts">12 días <span>·</span> 5 viajeros <span>·</span> 4 etapas</p>
+  </header>
+  <main class="calendar-shell">
+    <div class="legend" aria-label="Leyenda de etapas"><span class="marrakech">Marrakech</span><span class="sahara">Circuito y Sáhara</span><span class="fez">Fez</span><span class="norte">Norte y regreso</span></div>
+    <p class="calendar-note">Las actividades enlazadas llevan a su reserva. El estado refleja la reserva existente, no el horario.</p>
+    <div class="table-wrap" tabindex="0">
+      <table class="trip-calendar">
+        <caption class="sr-only">Planificación diaria del viaje a Marruecos</caption>
+        <thead><tr><th scope="col">Fecha</th><th scope="col">Mañana</th><th scope="col">Tarde</th><th scope="col">Noche</th></tr></thead>
+        <tbody>{days.map(day => {
+          const stage = stageFor(day.id);
+          const slots = day.calendar!;
+          return <tr class:list={[`stage-${stage.id}`]} data-date={day.date}>
+            <th scope="row" data-label="Fecha"><a href={`/itinerario/${day.id}/`}><time datetime={day.date}>{formatter.format(new Date(`${day.date}T12:00:00Z`))}</time><small>{stage.label}</small></a></th>
+            {([['morning','Mañana'],['afternoon','Tarde'],['night','Noche']] as const).map(([key,label]) => {
+              const slot = slots[key]; const reservation = slot.reservationId ? reservationById.get(slot.reservationId) : undefined;
+              const status = reservation ? (confirmed.has(reservation.status) ? 'confirmada' : 'planificada') : undefined;
+              const timeMatch = slot.text.match(/^(\d{2}:\d{2})(.*)$/);
+              return <td data-label={label}>{reservation ? <a class:list={['activity-link',status === 'confirmada' && 'activity-link--confirmed']} href={`/reservas/#${reservation.id}`}>{timeMatch ? <><strong>{timeMatch[1]}</strong>{timeMatch[2]}</> : slot.text}<small>{status === 'confirmada' ? 'Confirmada' : 'Planificada'}</small></a> : <span>{timeMatch ? <><strong>{timeMatch[1]}</strong>{timeMatch[2]}</> : slot.text}</span>}</td>;
+            })}
+          </tr>;
+        })}</tbody>
+      </table>
+    </div>
+  </main>
+</BaseLayout>
+<script is:inline>
+  const calendarRows = document.querySelectorAll('.trip-calendar tbody tr[data-date]');
+  const markToday = () => {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(new Date());
+    const value = type => parts.find(part => part.type === type)?.value;
+    const localDate = `${value('year')}-${value('month')}-${value('day')}`;
+    calendarRows.forEach(row => row.classList.toggle('is-today', row.dataset.date === localDate));
+  };
+  markToday();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) markToday(); });
+</script>
+<style>
+  .calendar-intro{max-width:1180px;margin:0 auto;padding:clamp(2.8rem,7vw,6rem) clamp(1rem,4vw,3rem) 2rem}.calendar-intro h1{margin:.25rem 0;color:var(--deep);font-size:clamp(2.6rem,6vw,5.2rem)}.subtitle{margin:0;color:var(--terra);font:clamp(1.1rem,2vw,1.45rem) var(--font-serif)}.facts{margin:1.25rem 0 0;color:var(--muted);font-size:.9rem;font-weight:750;letter-spacing:.05em;text-transform:uppercase}.facts span{padding:0 .35rem;color:var(--gold)}.calendar-shell{max-width:1180px;margin:0 auto;padding:0 clamp(1rem,4vw,3rem) clamp(3rem,7vw,6rem)}.legend{display:flex;flex-wrap:wrap;gap:.6rem 1rem;padding:.85rem 0;border-top:1px solid var(--line);font-size:.8rem;font-weight:750}.legend span{display:flex;align-items:center;gap:.4rem}.legend span:before{content:'';width:.55rem;height:.55rem;background:currentColor}.legend .marrakech{color:#a9503a}.legend .sahara{color:#a87c2d}.legend .fez{color:#1e5862}.legend .norte{color:#3c4f8f}.calendar-note{margin:.5rem 0 1rem;color:var(--muted);font-size:.82rem}.table-wrap{border:1px solid var(--line);background:var(--white);overflow:auto}.trip-calendar{width:100%;border-collapse:collapse;table-layout:fixed}.trip-calendar th,.trip-calendar td{padding:1rem 1.1rem;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)}.trip-calendar thead th{position:sticky;top:72px;z-index:2;background:var(--deep);color:var(--white);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase}.trip-calendar thead th:first-child{width:16%}.trip-calendar tbody th{width:16%;border-left:5px solid var(--line);font-size:.94rem}.trip-calendar tbody th a{display:grid;gap:.2rem;text-decoration:none}.trip-calendar tbody th time{text-transform:capitalize}.trip-calendar tbody th small{color:var(--muted);font:700 .67rem var(--font-sans);letter-spacing:.06em;text-transform:uppercase}.stage-marrakech th{border-left-color:#a9503a!important}.stage-sahara th{border-left-color:#a87c2d!important}.stage-fez th{border-left-color:#1e5862!important}.stage-norte th{border-left-color:#3c4f8f!important}.trip-calendar td{font-size:.91rem;line-height:1.45}.activity-link{display:grid;gap:.35rem;color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:1px;text-underline-offset:3px}.activity-link small{width:max-content;padding:.12rem .4rem;background:#f1e7ca;color:#70520f;font-size:.64rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.activity-link--confirmed small{background:#dcecdf;color:#1e6049}.trip-calendar tr.is-today>*{background:#fcf6e9}.trip-calendar tr.is-today th a:before{content:'Hoy';width:max-content;padding:.1rem .35rem;background:var(--terra);color:white;font:800 .62rem var(--font-sans);letter-spacing:.08em;text-transform:uppercase}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:700px){.calendar-intro{padding-top:2.6rem}.calendar-shell{padding-bottom:2rem}.table-wrap{overflow:visible;border:0;background:transparent}.trip-calendar,.trip-calendar tbody,.trip-calendar tr,.trip-calendar th,.trip-calendar td{display:block;width:100%}.trip-calendar thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.trip-calendar tr{margin-bottom:.85rem;border:1px solid var(--line);background:var(--white)}.trip-calendar tbody th{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;border-left-width:5px}.trip-calendar tbody th a{display:flex;gap:.5rem;align-items:baseline}.trip-calendar tbody th small{font-size:.62rem}.trip-calendar td{display:grid;grid-template-columns:5.3rem 1fr;gap:.65rem;padding:.65rem 1rem;border-bottom:1px solid #eee6d9;font-size:.88rem}.trip-calendar td:before{content:attr(data-label);color:var(--muted);font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.trip-calendar td:last-child{border-bottom:0}.activity-link{gap:.25rem}.trip-calendar tr.is-today>*{background:#fcf6e9}.trip-calendar tr.is-today th a:before{order:2}}
+</style>

@@ -1,8 +1,7 @@
-const CACHE = 'marruecos-2026-v7';
+const CACHE = 'marruecos-2026-v10';
 const GUIDE_PATHS = [
-  '/', '/itinerario/', '/calendario/', '/destinos/', '/monumentos/', '/restaurantes/', '/reservas/', '/presupuesto/', '/mapas/', '/informacion/', '/buscar/',
+  '/', '/itinerario/', '/calendario/', '/imprescindibles/', '/compras/', '/monumentos/', '/restaurantes/', '/reservas/', '/presupuesto/', '/informacion/', '/buscar/',
   ...['19','20','21','22','23','24','25','26','27','28','29','30'].map(day => `/itinerario/${day}-diciembre/`),
-  ...['marrakech','alto-atlas','merzouga','fez','chefchaouen','tetuan'].map(id => `/destinos/${id}/`),
   ...['rahba','koutoubia','bab-agnaou','tumbas-saadi','bahia','ben-youssef','qubba','museo-marrakech','majorelle','museo-bereber','dar-el-bacha','bacha-coffee','jardin-secret','el-badi','mellah','lazama','palais-sebban','jemaa'].map(id => `/monumentos/${id}/`),
   '/manifest.webmanifest', '/favicon-marruecos.png', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png'
 ];

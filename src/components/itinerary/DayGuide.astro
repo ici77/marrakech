@@ -8,7 +8,7 @@ const score=(a:TripDay['activities'][number])=>/aït ben haddou|ait ben haddou/i
 const featured=day.id==='20-diciembre'
   ? day.activities.filter(a=>['20-tour','20-jemaa-noche','20-azotea'].includes(a.id))
   : day.id==='22-diciembre'
-    ? day.activities.filter(a=>['22-hammam','22-dar','22-nouba'].includes(a.id)).sort((a,b)=>['22-hammam','22-dar','22-nouba'].indexOf(a.id)-['22-hammam','22-dar','22-nouba'].indexOf(b.id))
+    ? day.activities.filter(a=>['22-hammam','22-dar','22-safran'].includes(a.id)).sort((a,b)=>['22-hammam','22-dar','22-safran'].indexOf(a.id)-['22-hammam','22-dar','22-safran'].indexOf(b.id))
     : day.activities.filter(a=>a.priority!=='optional'&&!isLogistic(a)).sort((a,b)=>score(b)-score(a)).slice(0,3);
 const prettyDate=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date(`${day.date}T12:00:00`)); const circuitDay=circuitGuide[day.id]; const reservationFor=(a:TripDay['activities'][number])=>reservations.find(item=>item.id===a.reservationId); const essentialVisitIds=essentialVisitIdsForDay(day.id); const nearbyShops=shops.filter(shop=>shop.days.includes(day.id));
 ---

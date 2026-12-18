@@ -1,8 +1,8 @@
 export const itineraryCardSummaries:Record<string,string>={
   '19-diciembre':'Primer paseo entre zocos, plazas y una cena-espectáculo para inaugurar Marrakech.',
-  '20-diciembre':'Palacios por la mañana y una tarde libre entre azoteas, sabores y Jemaa el-Fna.',
-  '21-diciembre':'Amanecer en globo, tesoros de la medina, Majorelle, perfume y Fantasía de Chez Ali.',
-  '22-diciembre':'Hammam, palacios y Mellah antes de una noche especial en Nouba.',
+  '20-diciembre':'Marrakech monumental, Mellah, atardecer, hammam solicitado y sabores de Jemaa el-Fna.',
+  '21-diciembre':'Amanecer en globo, tesoros de la medina, Jardín Secreto y Fantasía de Chez Ali.',
+  '22-diciembre':'Mercados, artesanía, Jardín Majorelle, perfume, Guéliz y cena en Safran by Koya.',
   '23-diciembre':'Atravesamos el Alto Atlas entre kasbahs, pueblos amazigh y los oasis de Skoura.',
   '24-diciembre':'Valle de las Rosas, paisajes de kasbahs y Nochebuena en las gargantas del Dades.',
   '25-diciembre':'Todra, Merzouga y el atardecer a lomos de dromedario entre las dunas.',
